@@ -1,0 +1,112 @@
+############################
+# Общие
+############################
+*.bak
+*.log
+*.tmp
+*.swp
+*.mdf
+*.ldf
+*.cer
+*.crt
+*.pem
+*.key
+*.whl
+*.DS_Store
+sql_data/
+var/
+wheels/
+
+############################
+# IDE
+############################
+.idea/
+.vscode/
+*.iml
+
+############################
+# Python
+############################
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.venv/
+venv/
+
+############################
+# ML / Data artifacts (КРИТИЧНО)
+############################
+# Модели, веса, numpy, pickle
+python-app/data_py/
+python-app/models/**.json
+python-app/models/__pycache__/
+python-app/catboost_info/
+python-app/1.py
+python-app/**/results/
+python-app/**/analysis_plots/
+python-app/**/reports/
+python-app/**/eda/
+python-app/**/experiments/**/baseline/
+python-app/**/experiments/**/online_*/
+python-app/**/experiments/**/zero_day/**/results/
+python-app/**/experiments/**/zero_day/**/eval/
+
+*.pkl
+*.keras
+*.h5
+*.npy
+*.npz
+*.joblib
+*.lgb
+*.onnx
+*.pt
+*.ckpt
+
+############################
+# Логи и runtime
+############################
+python-app/logs/
+python-app/perf_tests/*.prof
+
+############################
+# Wheels / зависимости
+############################
+python-app/wheels/
+
+############################
+# Grafana
+############################
+# ОСТАВЛЯЕМ grafana/ (Dockerfile, dashboards, provisioning)
+grafana_data/
+
+############################
+# Docker runtime
+############################
+**/data/
+**/tmp/
+**/cache/
+
+############################
+# CSV / отчёты / изображения
+############################
+*.csv
+*.tsv
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.pdf
+
+############################
+# PyCharm / IntelliJ cache
+############################
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+
+############################
+# SQL runtime
+############################
+*.db
+*.sqlite

@@ -1,0 +1,48 @@
+{
+  "run_name": "zero_day_drdos_udp_webddos",
+  "params": {
+    "input": "/data_py/train_test_split.pkl",
+    "exclude": [
+      "drdos_udp",
+      "webddos"
+    ],
+    "val_size": 0.2,
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "files": {
+    "train": "/experiments/zero_day/train_set.csv",
+    "val": "/experiments/zero_day/val_set.csv",
+    "zero": "/experiments/zero_day/zero_day_test.csv",
+    "mixed": "/experiments/zero_day/mixed_test.csv",
+    "split_pkl": "/experiments/zero_day/train_test_split.pkl",
+    "unique_labels": [
+      "benign",
+      "drdos_dns",
+      "drdos_ldap",
+      "drdos_mssql",
+      "drdos_netbios",
+      "drdos_ntp",
+      "drdos_snmp",
+      "drdos_ssdp",
+      "drdos_udp",
+      "ldap",
+      "mssql",
+      "netbios",
+      "portmap",
+      "syn",
+      "tftp",
+      "udp",
+      "udp_lag",
+      "webddos"
+    ],
+    "counts": {
+      "train": 42215,
+      "val": 14072,
+      "zero": 4857,
+      "mixed": 18929
+    }
+  },
+  "notes": "",
+  "created_at": "2025-11-14T14:37:59Z"
+}

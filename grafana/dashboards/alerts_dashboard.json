@@ -1,0 +1,192 @@
+{
+  "id": null,
+  "uid": "alerts-model-metrics",
+  "title": "Alerts & Model Metrics",
+  "tags": [ "alerts", "model", "drift" ],
+  "timezone": "browser",
+  "schemaVersion": 16,
+  "version": 3,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Latest alerts",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "id": 1,
+      "options": {
+        "showHeader": true,
+        "wrapText": true
+      },
+      "targets": [
+        {
+          "format": "table",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT TOP 50 AlertID AS alert_id, Ts AS ts, WindowFeaturesID AS wf_id, PredictionsID AS pred_id, Severity AS severity, Message AS message, Handled AS handled FROM dbo.Alerts WHERE $__timeFilter(Ts) ORDER BY Ts DESC"
+        }
+      ]
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Predictions (count) over time",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "id": 2,
+      "targets": [
+        {
+          "format": "time_series",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT CONVERT(datetime, DATEADD(minute, DATEDIFF(minute, 0, Ts), 0)) AS time, COUNT(*) AS value FROM dbo.Predictions WHERE $__timeFilter(Ts) GROUP BY CONVERT(datetime, DATEADD(minute, DATEDIFF(minute, 0, Ts), 0)) ORDER BY time"
+        }
+      ]
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Drift events (count) over time",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "id": 3,
+      "targets": [
+        {
+          "format": "time_series",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT CONVERT(datetime, DATEADD(minute, DATEDIFF(minute, 0, Ts), 0)) AS time, COUNT(*) AS value FROM dbo.DriftEvents WHERE $__timeFilter(Ts) GROUP BY CONVERT(datetime, DATEADD(minute, DATEDIFF(minute, 0, Ts), 0)) ORDER BY time"
+        }
+      ]
+    },
+
+    {
+      "type": "stat",
+      "title": "Latest F1",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      },
+      "id": 4,
+      "targets": [
+        {
+          "format": "time_series",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT TOP 1 Ts AS time, F1 AS value FROM dbo.ModelMetrics WHERE $__timeFilter(Ts) ORDER BY Ts DESC"
+        }
+      ]
+    },
+
+    {
+      "type": "stat",
+      "title": "Latest Precision",
+      "gridPos": {
+        "x": 6,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      },
+      "id": 5,
+      "targets": [
+        {
+          "format": "time_series",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT TOP 1 Ts AS time, Precision AS value FROM dbo.ModelMetrics WHERE $__timeFilter(Ts) ORDER BY Ts DESC"
+        }
+      ]
+    },
+
+    {
+      "type": "stat",
+      "title": "Latest Recall",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      },
+      "id": 6,
+      "targets": [
+        {
+          "format": "time_series",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT TOP 1 Ts AS time, Recall AS value FROM dbo.ModelMetrics WHERE $__timeFilter(Ts) ORDER BY Ts DESC"
+        }
+      ]
+    },
+
+    {
+      "type": "stat",
+      "title": "Latest AUC-PR",
+      "gridPos": {
+        "x": 18,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      },
+      "id": 7,
+      "targets": [
+        {
+          "format": "time_series",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT TOP 1 Ts AS time, AucPR AS value FROM dbo.ModelMetrics WHERE $__timeFilter(Ts) ORDER BY Ts DESC"
+        }
+      ]
+    },
+
+    {
+      "type": "barchart",
+      "title": "Top alert severities (count)",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 6
+      },
+      "id": 8,
+      "targets": [
+        {
+          "format": "table",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT Severity AS metric, COUNT(*) AS value FROM dbo.Alerts WHERE $__timeFilter(Ts) GROUP BY Severity ORDER BY value DESC"
+        }
+      ]
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Alerts (count) over time",
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 6
+      },
+      "id": 9,
+      "targets": [
+        {
+          "format": "time_series",
+          "datasource": "sqlserver",
+          "rawSql": "SELECT CONVERT(datetime, DATEADD(minute, DATEDIFF(minute, 0, Ts), 0)) AS time, COUNT(*) AS value FROM dbo.Alerts WHERE $__timeFilter(Ts) GROUP BY CONVERT(datetime, DATEADD(minute, DATEDIFF(minute, 0, Ts), 0)) ORDER BY time"
+        }
+      ]
+    }
+  ],
+  "templating": { "list": [] },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "annotations": { "list": [] }
+}

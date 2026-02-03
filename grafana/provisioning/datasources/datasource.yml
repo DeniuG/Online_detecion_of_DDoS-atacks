@@ -1,0 +1,45 @@
+apiVersion: 1
+
+datasources:
+  - name: sqlserver
+    type: mssql
+    access: proxy
+    isDefault: false
+    url: "sqlserver:1433"  # Используется DNS-имя сервиса в Docker-сети
+    user: "sa"
+    
+    # Базовые настройки
+    database: "DDoS_Detection"  # Перенесено из jsonData для совместимости
+    basicAuth: false
+    
+    jsonData:
+      # Основные настройки подключения
+      serverName: "sqlserver"  # Дублирует информацию из url
+      database: "DDoS_Detection"  # Продублировано для ясности
+      driver: "ODBC Driver 18 for SQL Server"
+      
+      # Настройки TLS/SSL
+      encrypt: true  # Включить шифрование
+      trustServerCertificate: false  # Всегда false в продакшене
+      tlsAuthWithCACert: true
+      tlsCACertPath: "/etc/grafana/certs/ca.crt"
+      
+      # Дополнительные параметры
+      authenticationType: "SQL Server Authentication"  # Более точное название
+      connectionTimeout: 30  # Таймаут подключения в секундах
+      maxOpenConns: 100  # Максимальное количество соединений
+      maxIdleConns: 100  # Максимальное количество неактивных соединений
+      connMaxLifetime: 14400  # Время жизни соединения в секундах (4 часа)
+      
+      # Настройки запросов
+      timeout: 30  # Таймаут выполнения запросов
+      queryTimeout: 30  # Специфичный таймаут для запросов
+
+    secureJsonData:
+      password: "8h66xD.!9tYB.33"
+      # Убрал дублирование сертификата - используется tlsCACertPath
+
+    # Дополнительные поля
+    readOnly: false  # Разрешить запись в БД через Grafana
+    editable: true
+    uid: "sqlserver-ds"  # Уникальный идентификатор (опционально)

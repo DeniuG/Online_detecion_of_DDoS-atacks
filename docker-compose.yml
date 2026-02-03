@@ -1,0 +1,95 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2017-latest
+    container_name: sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "8h66xD.!9tYB.33"
+      MSSQL_PID: "Developer"
+      SQLSERVER_SSL_CERT: "/var/opt/mssql/certs/sqlserver.crt"
+      SQLSERVER_SSL_KEY: "/var/opt/mssql/certs/sqlserver.key"
+    ports:
+      - "1433:1433"
+    volumes:
+      - ./sql_data:/var/opt/mssql/data
+      - ./init:/init
+      - ./var/opt/mssql/certs:/var/opt/mssql/certs
+    networks:
+      - ids-net
+    restart: unless-stopped
+
+  builder:
+    image: python:3.11-slim
+    container_name: wheel-builder
+    working_dir: /app
+    volumes:
+      - ./python-app:/app
+    command: >
+      bash -c "
+        set -eux &&
+        apt-get update &&
+        apt-get install -y gcc g++ unixodbc-dev curl gnupg ca-certificates &&
+        python3 -m pip install --upgrade pip setuptools wheel &&
+        python3 -m pip wheel -r requirements.txt -w wheels/ || true
+      "
+    networks:
+      - ids-net
+    tty: true
+    restart: "no"
+
+  python-app:
+    build: ./python-app
+    container_name: python-app
+    ports:
+      - "8000:8000"   # alerts API
+      - "8001:8001"   # online_processor (если отдельный сервис)
+    volumes:
+      - ./data:/data
+      - ./python-app:/app
+      - ./python-app/wheels:/wheels
+      - ./python-app/logs:/logs
+      - ./python-app/models:/models
+      - ./python-app/drift:/drift
+      - ./python-app/experiments:/experiments
+      - ./python-app/perf_tests:/perf_tests
+    depends_on:
+      - sqlserver
+    networks:
+      - ids-net
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      MODEL_UPDATE_INTERVAL: "60"
+      DB_HOST: "sqlserver"
+      DB_PORT: "1433"
+      DB_NAME: "DDoS_Detection"
+      DB_USER: "sa"
+      DB_PASS: "8h66xD.!9tYB.33"
+    entrypoint: ["/bin/bash", "-c", "/app/start.sh"]
+    restart: unless-stopped
+    tty: true
+
+  grafana:
+    build: ./grafana
+    image: grafana-custom:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GODEBUG=x509negativeserial=1
+    volumes:
+      - ./grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      # монтируем CA поверхно, чтобы можно было отлаживать без пересборки образа
+      - ./grafana/ca.crt:/etc/grafana/certs/ca.crt:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - sqlserver
+    networks:
+      - ids-net
+    restart: unless-stopped
+
+networks:
+  ids-net:
+    driver: bridge
